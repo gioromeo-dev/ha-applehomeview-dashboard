@@ -392,14 +392,62 @@ const ICON_PRESETS = {
   group: ['lightbulb-group', 'lightbulb-group-outline', 'power-socket-eu', 'palette-outline', 'thermometer', 'sofa', 'bed', 'home', 'home-outline', 'silverware-fork-knife', 'shower', 'desk', 'television', 'shield-home', 'pine-tree', 'flower'],
   view: ['view-dashboard', 'view-dashboard-outline', 'home', 'home-outline', 'widgets', 'widgets-outline', 'cctv', 'view-grid', 'calendar', 'weather-partly-cloudy', 'image', 'clock-outline', 'lightbulb-group', 'tablet'],
 };
+// Custom icon sets (e.g. custom-brand-icons "phu:"), loaded from the dashboard's Lovelace resources.
+// Every render site writes <i class="mdi mdi-NAME">; for "prefix:name" icons that class has no glyph,
+// so an observer fills those elements with the SVG supplied by window.customIcons[prefix].
+const ICONSETS = new Promise(res => {
+  const s = document.createElement('script');
+  s.src = 'api/iconsets.js'; s.async = true;
+  s.onload = s.onerror = () => res();
+  document.head.appendChild(s);
+});
+const CI_SVG = new Map();
+async function customIconSvg(icon) {
+  if (CI_SVG.has(icon)) return CI_SVG.get(icon);
+  await ICONSETS;
+  const i = icon.indexOf(':'), pre = icon.slice(0, i), name = icon.slice(i + 1);
+  let r = null;
+  try {
+    const set = window.customIcons && window.customIcons[pre];
+    if (set && set.getIcon) r = await set.getIcon(name);
+    else if (window.customIconsets && window.customIconsets[pre]) r = await window.customIconsets[pre](name);
+  } catch (e) { r = null; }
+  const svg = r && r.path ? `<svg viewBox="${esc(r.viewBox || '0 0 24 24')}" style="width:1em;height:1em;fill:currentColor;vertical-align:-.125em"><path d="${esc(r.path)}"/></svg>` : '';
+  CI_SVG.set(icon, svg);
+  return svg;
+}
+function paintCustomIcons(root) {
+  const els = root.querySelectorAll ? root.querySelectorAll('i.mdi[class*=":"]') : [];
+  for (const el of [...(root.matches && root.matches('i.mdi[class*=":"]') ? [root] : []), ...els]) {
+    const cls = [...el.classList].find(c => c.startsWith('mdi-') && c.includes(':'));
+    if (!cls) continue;
+    const icon = cls.slice(4);
+    if (el.dataset.ci === icon) continue;
+    el.dataset.ci = icon; el.innerHTML = '';
+    customIconSvg(icon).then(svg => { if (el.dataset.ci === icon) el.innerHTML = svg; });
+  }
+}
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') paintCustomIcons(m.target); else m.addedNodes.forEach(n => n.nodeType === 1 && paintCustomIcons(n)); } })
+  .observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
+const iconTitle = (n) => n.includes(':') ? n : 'mdi:' + n;
+
 let ALL_ICONS = null;
 async function loadAllIcons() {
   if (ALL_ICONS) return ALL_ICONS;
+  let mdi = [], custom = [];
   try {
     const href = [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).find(h => h.includes('materialdesignicons'));
     const css = await (await fetch(href)).text();
-    ALL_ICONS = [...new Set([...css.matchAll(/\.mdi-([a-z0-9-]+)::?before/g)].map(m => m[1]))].sort();
-  } catch (e) { ALL_ICONS = []; }
+    mdi = [...new Set([...css.matchAll(/\.mdi-([a-z0-9-]+)::?before/g)].map(m => m[1]))].sort();
+  } catch (e) { mdi = []; }
+  try {
+    await ICONSETS;
+    for (const [pre, set] of Object.entries(window.customIcons || {})) {
+      if (!set || !set.getIconList) continue;
+      (await set.getIconList()).forEach(x => custom.push(pre + ':' + (x.name || x)));
+    }
+  } catch (e) { /* no custom sets */ }
+  ALL_ICONS = [...custom.sort(), ...mdi];
   return ALL_ICONS;
 }
 function iconPickerHTML(id, current, deviceIcon, presetKey) {
@@ -413,8 +461,8 @@ function iconPickerHTML(id, current, deviceIcon, presetKey) {
     <div class="ip-pop" hidden>
       ${deviceIcon !== undefined ? `<button class="btn sm ip-dev" type="button"><i class="mdi mdi-${esc(dev || 'restore')}"></i>${dev ? 'Usa l\'icona del dispositivo' : 'Icona automatica'}</button>` : ''}
       <div class="lbl" style="margin:8px 0 4px">Suggerite</div>
-      <div class="ip-grid">${presets.map(n => `<button type="button" title="mdi:${esc(n)}" data-icon="${esc(n)}" class="${cur === n ? 'on' : ''}"><i class="mdi mdi-${esc(n)}"></i></button>`).join('')}</div>
-      <input class="in ip-search" placeholder="Cerca tra tutte le icone (nomi in inglese, es. sofa)…" style="margin-top:8px">
+      <div class="ip-grid">${presets.map(n => `<button type="button" title="${esc(iconTitle(n))}" data-icon="${esc(n)}" class="${cur === n ? 'on' : ''}"><i class="mdi mdi-${esc(n)}"></i></button>`).join('')}</div>
+      <input class="in ip-search" placeholder="Cerca tra tutte le icone (nomi in inglese, es. sofa, phu:…)…" style="margin-top:8px">
       <div class="ip-grid ip-res"></div>
     </div></div>`;
 }
@@ -432,7 +480,7 @@ function bindIconPicker(root, id, onChange) {
     if (q.length < 2) { res.innerHTML = ''; return; }
     const all = await loadAllIcons();
     const hits = all.filter(n => n.includes(q)).slice(0, 96);
-    res.innerHTML = hits.map(n => `<button type="button" title="mdi:${esc(n)}" data-icon="${esc(n)}"><i class="mdi mdi-${esc(n)}"></i></button>`).join('') || `<div class="count" style="grid-column:1/-1">Nessuna icona trovata</div>`;
+    res.innerHTML = hits.map(n => `<button type="button" title="${esc(iconTitle(n))}" data-icon="${esc(n)}"><i class="mdi mdi-${esc(n)}"></i></button>`).join('') || `<div class="count" style="grid-column:1/-1">Nessuna icona trovata</div>`;
     res.querySelectorAll('[data-icon]').forEach(b => b.onclick = () => set(b.dataset.icon));
   });
 }

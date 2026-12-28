@@ -99,7 +99,7 @@ const I18N_EN = {
   'quadrati. Puoi ancora modificarli; premi': 'tiles. You can still edit them; press', 'per pubblicarla.': 'to publish it.',
   // icon picker
   'Scegli': 'Choose', "Usa l'icona del dispositivo": "Use the device's icon", 'Icona automatica': 'Automatic icon', 'Suggerite': 'Suggested',
-  'Cerca tra tutte le icone (nomi in inglese, es. sofa)…': 'Search all icons (e.g. sofa)…', 'Nessuna icona trovata': 'No icons found',
+  'Cerca tra tutte le icone (nomi in inglese, es. sofa, phu:…)…': 'Search all icons (e.g. sofa, phu:…)…', 'Nessuna icona trovata': 'No icons found',
   'Icone delle schede (vuota = mostra il nome)': 'Tab icons (empty = show the name)', 'Home': 'Home',
   // general
   'Dashboard': 'Dashboard', 'Titolo': 'Title', 'Indirizzo (deve contenere un trattino)': 'Address (must contain a hyphen)', 'Sorgenti': 'Sources',

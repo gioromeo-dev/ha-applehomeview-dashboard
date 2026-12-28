@@ -172,6 +172,42 @@ def list_entities():
     return out
 
 
+ICONSET_RE = re.compile(rb"""customIcon(?:s|sets)\s*\[\s*["'][\w-]+["']\s*\]\s*=""")
+_iconset_cache = {"key": None, "js": b""}
+
+
+def iconsets_js():
+    """Concatenate the custom icon-set scripts (e.g. custom-brand-icons 'phu:') registered as
+    Lovelace resources, so the editor can draw non-mdi icons the way the dashboard does."""
+    www = os.path.join(HA_CONFIG, "www")
+    try:
+        resources = with_ws(lambda ws: ws.call("lovelace/resources"))
+    except Exception:  # noqa: BLE001
+        resources = []
+    files = []
+    for r in resources:
+        path = urlparse(r.get("url") or "").path
+        if path.startswith("/local/"):
+            f = os.path.join(www, path[len("/local/"):])
+        elif path.startswith("/hacsfiles/"):
+            f = os.path.join(www, "community", path[len("/hacsfiles/"):])
+        else:
+            continue
+        f = os.path.normpath(f)
+        if f.startswith(www + os.sep) and f.endswith(".js") and os.path.isfile(f) and os.path.getsize(f) < 30_000_000:
+            files.append((f, os.path.getmtime(f)))
+    key = tuple(files)
+    if _iconset_cache["key"] != key:
+        parts = []
+        for f, _ in files:
+            with open(f, "rb") as fh:
+                data = fh.read()
+            if ICONSET_RE.search(data):
+                parts.append(b"try{(function(){\n" + data + b"\n})();}catch(e){console.warn('iconset', e);}\n")
+        _iconset_cache.update(key=key, js=b"".join(parts))
+    return _iconset_cache["js"]
+
+
 BUNDLED = "studio"  # original wallpapers shipped with the add-on (MIT)
 
 
@@ -331,6 +367,8 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/clock.js":
                 with open(os.path.join(APP, "clock.js"), "rb") as f:
                     return self._send(200, f.read(), "text/javascript; charset=utf-8")
+            if p == "/api/iconsets.js":
+                return self._send(200, iconsets_js(), "text/javascript; charset=utf-8")
             if p == "/api/meta":
                 return self._send(200, {"styles": generator.STYLE_CHOICES})
             if p == "/api/preview":

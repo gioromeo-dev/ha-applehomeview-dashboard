@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.3
+- Editor: custom icon sets loaded as dashboard resources (e.g. custom-brand-icons `phu:`) are now shown in the preview and can be searched and picked in the icon picker.
+- Editor: le icone personalizzate caricate come risorse della dashboard (es. custom-brand-icons `phu:`) ora si vedono nell'anteprima e si possono cercare e scegliere nel selettore.
+
 ## 1.9.2
 - Editor: humidity shown next to temperatures in the preview; more reliable camera previews. Updated screenshots.
 - Editor: umidità accanto alle temperature anche nell'anteprima; anteprima telecamere più affidabile. Screenshot aggiornati.
