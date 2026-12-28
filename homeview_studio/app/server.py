@@ -173,13 +173,19 @@ def list_entities():
 
 
 ICONSET_RE = re.compile(rb"""customIcon(?:s|sets)\s*\[\s*["'][\w-]+["']\s*\]\s*=""")
-_iconset_cache = {"key": None, "js": b""}
+WWW = os.path.join(HA_CONFIG, "www")
+_iconset_cache = {"key": None, "paths": []}
 
 
-def iconsets_js():
-    """Concatenate the custom icon-set scripts (e.g. custom-brand-icons 'phu:') registered as
-    Lovelace resources, so the editor can draw non-mdi icons the way the dashboard does."""
-    www = os.path.join(HA_CONFIG, "www")
+def www_file(rel):
+    """Absolute path of a file inside /config/www, or None if it escapes it or does not exist."""
+    f = os.path.normpath(os.path.join(WWW, rel))
+    return f if f.startswith(WWW + os.sep) and os.path.isfile(f) else None
+
+
+def iconset_paths():
+    """Paths (relative to /config/www) of the custom icon-set scripts registered as Lovelace
+    resources, e.g. custom-brand-icons ("phu:"), so the editor can draw them like the dashboard."""
     try:
         resources = with_ws(lambda ws: ws.call("lovelace/resources"))
     except Exception:  # noqa: BLE001
@@ -188,24 +194,23 @@ def iconsets_js():
     for r in resources:
         path = urlparse(r.get("url") or "").path
         if path.startswith("/local/"):
-            f = os.path.join(www, path[len("/local/"):])
+            rel = path[len("/local/"):]
         elif path.startswith("/hacsfiles/"):
-            f = os.path.join(www, "community", path[len("/hacsfiles/"):])
+            rel = "community/" + path[len("/hacsfiles/"):]
         else:
             continue
-        f = os.path.normpath(f)
-        if f.startswith(www + os.sep) and f.endswith(".js") and os.path.isfile(f) and os.path.getsize(f) < 30_000_000:
-            files.append((f, os.path.getmtime(f)))
+        f = www_file(rel)
+        if f and f.endswith(".js") and os.path.getsize(f) < 30_000_000:
+            files.append((os.path.relpath(f, WWW), os.path.getmtime(f)))
     key = tuple(files)
     if _iconset_cache["key"] != key:
-        parts = []
-        for f, _ in files:
-            with open(f, "rb") as fh:
-                data = fh.read()
-            if ICONSET_RE.search(data):
-                parts.append(b"try{(function(){\n" + data + b"\n})();}catch(e){console.warn('iconset', e);}\n")
-        _iconset_cache.update(key=key, js=b"".join(parts))
-    return _iconset_cache["js"]
+        paths = []
+        for rel, _ in files:
+            with open(os.path.join(WWW, rel), "rb") as fh:
+                if ICONSET_RE.search(fh.read()):
+                    paths.append(rel)
+        _iconset_cache.update(key=key, paths=paths)
+    return _iconset_cache["paths"]
 
 
 BUNDLED = "studio"  # original wallpapers shipped with the add-on (MIT)
@@ -367,8 +372,15 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/clock.js":
                 with open(os.path.join(APP, "clock.js"), "rb") as f:
                     return self._send(200, f.read(), "text/javascript; charset=utf-8")
-            if p == "/api/iconsets.js":
-                return self._send(200, iconsets_js(), "text/javascript; charset=utf-8")
+            if p == "/api/iconsets":
+                return self._send(200, iconset_paths())
+            if p.startswith("/api/www/") and p.endswith(".js"):
+                # icon-set scripts and the chunks they import next to themselves
+                f = www_file(p[len("/api/www/"):])
+                if not f:
+                    return self._send(404, {"error": "not found"})
+                with open(f, "rb") as fh:
+                    return self._send(200, fh.read(), "text/javascript; charset=utf-8")
             if p == "/api/meta":
                 return self._send(200, {"styles": generator.STYLE_CHOICES})
             if p == "/api/preview":

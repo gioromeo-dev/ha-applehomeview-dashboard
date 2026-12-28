@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.4
+- Fix: custom icon sets split into chunks (custom-brand-icons 2026) now load in the editor.
+- Correzione: ora l'editor carica anche le librerie di icone divise in più file (custom-brand-icons 2026).
+
 ## 1.9.3
 - Editor: custom icon sets loaded as dashboard resources (e.g. custom-brand-icons `phu:`) are now shown in the preview and can be searched and picked in the icon picker.
 - Editor: le icone personalizzate caricate come risorse della dashboard (es. custom-brand-icons `phu:`) ora si vedono nell'anteprima e si possono cercare e scegliere nel selettore.

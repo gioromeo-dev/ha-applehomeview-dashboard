@@ -395,12 +395,12 @@ const ICON_PRESETS = {
 // Custom icon sets (e.g. custom-brand-icons "phu:"), loaded from the dashboard's Lovelace resources.
 // Every render site writes <i class="mdi mdi-NAME">; for "prefix:name" icons that class has no glyph,
 // so an observer fills those elements with the SVG supplied by window.customIcons[prefix].
-const ICONSETS = new Promise(res => {
+const ICONSETS = fetch('api/iconsets').then(r => r.ok ? r.json() : []).catch(() => []).then(paths => Promise.all(paths.map(path => new Promise(res => {
   const s = document.createElement('script');
-  s.src = 'api/iconsets.js'; s.async = true;
+  s.src = 'api/www/' + path.split('/').map(encodeURIComponent).join('/'); s.async = true;
   s.onload = s.onerror = () => res();
   document.head.appendChild(s);
-});
+}))));
 const CI_SVG = new Map();
 async function customIconSvg(icon) {
   if (CI_SVG.has(icon)) return CI_SVG.get(icon);
