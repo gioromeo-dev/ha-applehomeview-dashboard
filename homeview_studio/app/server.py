@@ -133,6 +133,7 @@ def save_layout(layout):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(layout, f, ensure_ascii=False, indent=1)
     os.replace(tmp, LAYOUT_FILE)
+    export_layout_file()
 
 
 def load_base():
@@ -453,8 +454,20 @@ def import_layout_file():
         traceback.print_exc()
 
 
+def export_layout_file():
+    """Readable copy of the saved layout in /config/homeview_studio (backup, and a base for import.json)."""
+    try:
+        d = os.path.join(HA_CONFIG, "homeview_studio")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "layout.current.json"), "w", encoding="utf-8") as f:
+            json.dump(load_layout(), f, ensure_ascii=False, indent=1)
+    except Exception as e:  # noqa: BLE001
+        log("layout export failed:", e)
+
+
 if __name__ == "__main__":
     log(f"Home View Studio on :{PORT} (config dir {HA_CONFIG})")
     install_bundled_wallpapers()
     import_layout_file()
+    export_layout_file()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.5
+- The saved layout is also written to `/config/homeview_studio/layout.current.json` (readable backup, base for `import.json`).
+- Il layout salvato viene scritto anche in `/config/homeview_studio/layout.current.json` (copia leggibile, base per `import.json`).
+
 ## 1.9.4
 - Fix: custom icon sets split into chunks (custom-brand-icons 2026) now load in the editor.
 - Correzione: ora l'editor carica anche le librerie di icone divise in più file (custom-brand-icons 2026).
