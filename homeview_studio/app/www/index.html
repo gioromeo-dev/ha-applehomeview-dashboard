@@ -1017,6 +1017,11 @@ function renderPanel() {
       ${sw('behavior.swipe_wrap', 'Scorrimento circolare', 'Dall\'ultima pagina torna alla prima')}
       ${sw('behavior.show_widgets', 'Pagina Widget')}
       ${sw('behavior.show_cameras', 'Pagina Telecamere')}
+      <h3>Musica</h3>
+      ${sw('behavior.show_music', 'Pagina Musica', 'Copertina, comandi, volume e scelta degli altoparlanti')}
+      ${sw('behavior.music_pill', 'Pillola "In riproduzione" sulla Home', 'Compare in alto quando suona qualcosa: tocca per aprire la pagina Musica')}
+      <div class="count">Lettori da mostrare (nessuna spunta = tutti)</div>
+      ${E.filter(e => e.domain === 'media_player').map(e => `<div class="calrow"><input type="checkbox" data-mp="${esc(e.entity_id)}" ${L.music.players.includes(e.entity_id) ? 'checked' : ''}><span data-raw>${esc(e.name)}</span></div>`).join('') || '<div class="count">Nessun lettore multimediale trovato</div>'}
       <h3>Quadrati</h3>
       <div class="field"><label>Pressione prolungata su un quadrato</label><select class="in" data-p="behavior.hold_action">${[['more-info','Apri dettagli'],['none','Nessuna']].map(([v, n]) => opt(v, n, L.behavior.hold_action)).join('')}</select></div>
       ${sw('behavior.haptic', 'Vibrazione al tocco', 'Solo nell\'app Home Assistant')}`;
@@ -1025,6 +1030,9 @@ function renderPanel() {
       edit(() => { const cur = (L.behavior.faces || ['clock']).filter(x => x !== c.dataset.face); if (c.checked) cur.push(c.dataset.face); L.behavior.faces = cur.length ? cur : ['clock']; });
       renderPanel();
     });
+    el.querySelectorAll('[data-mp]').forEach(c => c.onchange = () => edit(() => {
+      L.music.players = [...el.querySelectorAll('[data-mp]')].filter(x => x.checked).map(x => x.dataset.mp);
+    }));
     const fmv = (j, dd) => { edit(() => { const a = L.behavior.faces; const k = j + dd; if (k < 0 || k >= a.length) return; [a[j], a[k]] = [a[k], a[j]]; }); renderPanel(); };
     el.querySelectorAll('[data-fup]').forEach(b => b.onclick = () => fmv(+b.dataset.fup, -1));
     el.querySelectorAll('[data-fdown]').forEach(b => b.onclick = () => fmv(+b.dataset.fdown, 1));
@@ -1069,7 +1077,7 @@ function renderPanel() {
       <div class="field"><label>Titolo</label><input class="in" data-p="dashboard.title" value="${esc(L.dashboard.title)}"></div>
       <div class="field"><label>Indirizzo (deve contenere un trattino)</label><input class="in" data-p="dashboard.url_path" value="${esc(L.dashboard.url_path)}"></div>
       <div class="lbl" style="margin:4px 0 6px">Icone delle schede (vuota = mostra il nome)</div>
-      ${[['widgets', 'Widget'], ['home', 'Home'], ['cameras', 'Telecamere']].map(([k, n]) => `<div class="field"><label>${n}</label>${iconPickerHTML('view-' + k, (L.dashboard.icons || {})[k], '', 'view')}</div>`).join('')}
+      ${[['widgets', 'Widget'], ['home', 'Home'], ['music', 'Musica'], ['cameras', 'Telecamere']].map(([k, n]) => `<div class="field"><label>${n}</label>${iconPickerHTML('view-' + k, (L.dashboard.icons || {})[k], '', 'view')}</div>`).join('')}
       <h3>Sorgenti</h3>
       <div class="field"><label>Meteo</label><select class="in" data-p="sources.weather">${entOptions(e => e.domain === 'weather', L.sources.weather)}</select></div>
       <div class="field"><label>Telecamera principale (pagina Telecamere e campanello)</label><select class="in" data-p="sources.camera">${entOptions(e => e.domain === 'camera', L.sources.camera)}</select></div>
@@ -1081,7 +1089,7 @@ function renderPanel() {
       <div style="margin-top:8px">${BACKUPS.slice(0, 8).map(b => `<div class="bk"><span>${esc(b.replace(/^.*-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)\.json$/, '$3/$2/$1 $4:$5'))}</span><button class="btn sm" data-restore="${esc(b)}">Ripristina</button></div>`).join('') || '<div class="count">Nessuna copia ancora</div>'}</div>
       <div style="margin-top:14px"><button class="btn danger" id="reset"><i class="mdi mdi-restore"></i>Riporta layout iniziale</button></div>`;
     bindPaths(el);
-    ['widgets', 'home', 'cameras'].forEach(k => bindIconPicker(el, 'view-' + k, (v) => { edit(() => { L.dashboard.icons = L.dashboard.icons || {}; L.dashboard.icons[k] = v; }); renderPanel(); }));
+    ['widgets', 'home', 'music', 'cameras'].forEach(k => bindIconPicker(el, 'view-' + k, (v) => { edit(() => { L.dashboard.icons = L.dashboard.icons || {}; L.dashboard.icons[k] = v; }); renderPanel(); }));
     const syncCals = () => edit(() => {
       L.sources.calendars = [...el.querySelectorAll('[data-cal]')].filter(c => c.checked).map(c => {
         const id = c.dataset.cal; return {entity: id, name: (EM[id] || {}).name || id, color: el.querySelector(`[data-calc="${id}"]`).value};

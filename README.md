@@ -6,7 +6,7 @@
 
 Home View Studio is an add-on (app) for Home Assistant. It provides:
 
-- a three-page **Home View** dashboard (Widgets · Home · Cameras) inspired by the look of Apple's new HomeView smart display;
+- a four-page **Home View** dashboard (Widgets · Home · Music · Cameras) inspired by the look of Apple's new HomeView smart display;
 - a **visual editor** that opens from the Home Assistant sidebar, where you choose devices, layout, colors, wallpapers, clocks and behavior, with no YAML to write.
 
 ![Home View Studio editor](docs/screenshots/en/editor-elementi.png)
@@ -47,6 +47,7 @@ Home View Studio is an add-on (app) for Home Assistant. It provides:
 | **Appearance** | Quick themes, color of tiles that are on, glass opacity and blur, corner radius, shadows, text and icon sizes, number of columns (3 to 8). |
 | **Screensaver faces** | Six original faces that rotate while the iPad is idle: Clock, Photos (your photo folder or wallpapers), Flow (moving colors that brighten when a motion sensor triggers), Meridian (numerals fading with the time), Weather and Calendar. Night mode dims and warms the screen. |
 | **Behavior** | Screensaver (WallPanel), full screen, kiosk mode, swiping between pages (mouse too), animations, which pages are shown. |
+| **Music** | A Now Playing page with artwork, seek bar, playback controls, volume and a speakers & TV panel, plus a pill on Home that opens it. Choose the players in Behavior → Music. |
 | **Cameras** | A dedicated tab with a live preview: choose which cameras to show and their order, rename them, fill or fit each image, and pick the layout (automatic, grid with 1–4 columns, or one large camera with the others on the side). Also names on/off, tap action (full-screen live popup, details or nothing), refresh rate, spacing and corner radius. |
 | **Language** | Editor and dashboard in **English** or **Italian**, automatic (same as Home Assistant) or chosen in *General → Language*. |
 | **Safety** | A copy of the dashboard is saved before every publish, and you can restore it from the editor. |
@@ -149,7 +150,7 @@ Besides the bundled ones, you can use any wallpaper you like. For example, the i
 1. Install the **Home Assistant** (Companion) app, or use Safari.
 2. Open `http://<your-home-assistant>:8123/home-view/home`.
 3. **Long-press the clock** to turn kiosk mode, which hides the bars, on or off. Alternatively add `?kiosk` to the address, and `?disable_km` to leave it.
-4. **Swipe left or right** to move between Widgets, Home and Cameras. On a Mac or PC you can also click and drag.
+4. **Swipe left or right** to move between Widgets, Home, Music and Cameras. On a Mac or PC you can also click and drag.
 5. Recommended: set **iPad Settings → Display & Brightness → Auto-Lock → Never**, and use *Guided Access* to lock the iPad to the app.
 
 ## FAQ and troubleshooting

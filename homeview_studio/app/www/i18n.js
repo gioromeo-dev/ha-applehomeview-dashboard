@@ -72,6 +72,10 @@ const I18N_EN = {
   'Navigazione': 'Navigation', 'Scorrimento col mouse': 'Mouse swiping', 'Clic e trascina per cambiare pagina su Mac/PC': 'Click and drag to change page on Mac/PC',
   'Animazione cambio pagina': 'Page change animation', 'Scorrimento': 'Slide', 'Dissolvenza': 'Fade', 'Rotazione': 'Flip',
   'Scorrimento circolare': 'Wrap around', "Dall'ultima pagina torna alla prima": 'From the last page back to the first', 'Pagina Widget': 'Widgets page',
+  'Musica': 'Music', 'Pagina Musica': 'Music page', 'Copertina, comandi, volume e scelta degli altoparlanti': 'Artwork, controls, volume and speaker picker',
+  'Pillola "In riproduzione" sulla Home': '"Now playing" pill on Home',
+  'Compare in alto quando suona qualcosa: tocca per aprire la pagina Musica': 'Shows at the top while something is playing: tap it to open the Music page',
+  'Lettori da mostrare (nessuna spunta = tutti)': 'Players to show (none ticked = all)', 'Nessun lettore multimediale trovato': 'No media players found',
   'Pagina Telecamere': 'Cameras page', 'Pressione prolungata su un quadrato': 'Long press on a tile', 'Vibrazione al tocco': 'Haptic feedback',
   "Solo nell'app Home Assistant": 'Home Assistant app only',
   // screensaver faces

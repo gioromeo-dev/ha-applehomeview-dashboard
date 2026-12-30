@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0
+- New Music page: artwork, title, seek bar, shuffle/previous/play/next/repeat, volume, and a speakers & TV panel (with grouping where the players support it). It appears after Home when you have at least one media player.
+- New "now playing" pill at the top of Home, with pause and next: tap it to open the Music page. Both can be turned off, and the players chosen, in Behavior → Music.
+- Nuova pagina Musica: copertina, titolo, barra di avanzamento, casuale/precedente/play/successivo/ripeti, volume e pannello altoparlanti e TV (con raggruppamento se i lettori lo supportano). Compare dopo la Home se hai almeno un lettore multimediale.
+- Nuova pillola "In riproduzione" in alto sulla Home, con pausa e successivo: toccala per aprire la pagina Musica. Si disattivano, e si scelgono i lettori, in Comportamento → Musica.
+
 ## 1.9.5
 - The saved layout is also written to `/config/homeview_studio/layout.current.json` (readable backup, base for `import.json`).
 - Il layout salvato viene scritto anche in `/config/homeview_studio/layout.current.json` (copia leggibile, base per `import.json`).

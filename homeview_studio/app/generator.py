@@ -6,6 +6,7 @@ import re
 
 CLOCK_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clock.js"), encoding="utf-8").read()
 FACES_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "faces.js"), encoding="utf-8").read()
+MUSIC_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "music.js"), encoding="utf-8").read()
 FACE_IDS = ["clock", "photos", "flow", "meridian", "weather", "calendar"]
 PHOTO_DIR = "media-source://media_source/local/Photo Slideshow"
 CLOCK_STYLES = ["original", "classic", "minimal", "bold", "digital", "stacked", "solar"]
@@ -172,7 +173,7 @@ def deep_merge(dst, src):
 DEFAULT_LAYOUT = {
     "version": 1,
     "language": "auto",
-    "dashboard": {"url_path": "home-view", "title": "Home View", "icons": {"widgets": "", "home": "", "cameras": ""}},
+    "dashboard": {"url_path": "home-view", "title": "Home View", "icons": {"widgets": "", "home": "", "music": "", "cameras": ""}},
     "grid": {"columns": 5, "calendar_bar": True},
     "tiles": [
         {"kind": "weather", "x": 0, "y": 0, "w": 2, "h": 2},
@@ -223,10 +224,13 @@ DEFAULT_LAYOUT = {
         "night_end": "07:00",
         "night_dim": 0.35,
         "show_widgets": True,
+        "show_music": True,
+        "music_pill": True,
         "show_cameras": True,
     },
     "cameras": {"items": [], "layout": "auto", "columns": 0, "show_names": True, "tap": "popup",
                 "refresh": 10, "gap": 12, "radius": 22},
+    "music": {"players": []},  # empty = every media player
     "sources": {
         "weather": BASE_WEATHER,
         "calendars": [],
@@ -476,6 +480,41 @@ def build_cameras(d, cc, info):
     grid["styles"]["grid"] += [{"grid-template-areas": areas}, {"grid-template-columns": cols_css},
                                {"grid-template-rows": " ".join(["auto"] * rows)}, {"gap": f"{gap}px"}]
     camv["cards"][0]["cards"] = [grid] + pops
+
+
+def music_js(mode, players, names, lang):
+    cfg = {"mode": mode, "players": players, "names": names, "lang": lang}
+    return "[[[\nconst CFG = %s;\n%s\n]]]" % (json.dumps(cfg, ensure_ascii=False), MUSIC_JS)
+
+
+def build_music(d, board, players, names, lang, url, pill):
+    """Now Playing page (after Home) and, on Home, the floating pill that opens it."""
+    plain = {"show_icon": False, "show_name": False, "show_state": False, "show_label": False}
+    clear = [{"background": "transparent"}, {"box-shadow": "none"}, {"border": "none"}, {"overflow": "visible"},
+             {"font-family": FONT}, {"padding": "14px"}, {"box-sizing": "border-box"}]
+    home = find_view(d, "home")
+    page = {"type": "custom:button-card", **plain, "tap_action": {"action": "none"}, "hold_action": {"action": "none"},
+            "triggers_update": players, "update_timer": 1000,
+            "custom_fields": {"m": music_js("page", players, names, lang)},
+            "styles": {"card": clear, "grid": [{"grid-template-areas": '"m"'}, {"grid-template-columns": "minmax(0, 1fr)"}],
+                       "custom_fields": {"m": [{"overflow": "visible"}, {"white-space": "normal"}, {"min-width": "0"}]}}}
+    if board.get("extra_styles"):  # same light/dark wallpaper as Home
+        page["extra_styles"] = board["extra_styles"]
+        page["triggers_update"] = players + ["sun.sun"]
+    view = {"title": "Music" if lang == "en" else "Musica", "path": "music", "type": "panel", "cards": [page]}
+    if home.get("background"):
+        view["background"] = copy.deepcopy(home["background"])
+    d["views"].insert(d["views"].index(home) + 1, view)
+    if pill:
+        board["custom_fields"]["np"] = {"do_not_eval": True, "card": {  # evaluated by the pill itself, not by the board
+            "type": "custom:button-card", **plain, "triggers_update": players, "update_timer": 30000,
+            "tap_action": {"action": "navigate", "navigation_path": f"/{url}/music"}, "hold_action": {"action": "none"},
+            "custom_fields": {"m": music_js("pill", players, names, lang)},
+            "styles": {"card": [{"background": "rgba(28,28,30,0.92)"}, {"border": "none"}, {"border-radius": "22px"}, {"padding": "0"},
+                                {"box-shadow": "0 6px 22px rgba(0,0,0,0.35)"}, {"font-family": FONT}],
+                       "grid": [{"grid-template-areas": '"m"'}]}}}
+        board["styles"]["custom_fields"]["np"] = [{"position": "fixed"}, {"top": "calc(var(--header-height, 0px) + 5px)"}, {"left": "50%"},
+                                                  {"transform": "translateX(-50%)"}, {"z-index": "3"}, {"width": "auto"}]
 
 
 # ---------------------------------------------------------------- English dashboard
@@ -741,6 +780,12 @@ def generate(base, layout, info=None, lang=None, wallpapers=None):
         d["kiosk_mode"] = {"kiosk": True}
     else:
         d.pop("kiosk_mode", None)
+    if beh.get("show_music", True):
+        players = [p for p in (L.get("music") or {}).get("players") or [] if not info or p in info]
+        players = players or sorted(e for e in (info or {}) if e.startswith("media_player."))
+        if players:
+            build_music(d, board, players, {p: info[p]["name"] for p in players if info and info[p].get("name")},
+                        "en" if (lang or L.get("language")) == "en" else "it", url, beh.get("music_pill", True))
     if not beh.get("show_widgets", True):
         d["views"] = [v for v in d["views"] if v.get("path") != "widgets"]
     if not beh.get("show_cameras", True):

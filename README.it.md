@@ -6,7 +6,7 @@
 
 Home View Studio è un add-on (app) per Home Assistant. Mette a disposizione:
 
-- una dashboard **Home View** a tre pagine (Widget · Home · Telecamere) ispirata all'aspetto del nuovo smart display Apple HomeView;
+- una dashboard **Home View** a quattro pagine (Widget · Home · Musica · Telecamere) ispirata all'aspetto del nuovo smart display Apple HomeView;
 - un **editor visuale** che si apre dalla barra laterale di Home Assistant, dove scegli dispositivi, disposizione, colori, sfondi, orologi e comportamenti, senza scrivere YAML.
 
 ![Editor di Home View Studio](docs/screenshots/editor-elementi.png)
@@ -45,6 +45,7 @@ Home View Studio è un add-on (app) per Home Assistant. Mette a disposizione:
 | **Aspetto** | Temi rapidi, colore dei quadrati accesi, opacità e sfocatura del vetro, arrotondamento, ombre, dimensioni di testi e icone, numero di colonne (da 3 a 8). |
 | **Quadranti del salvaschermo** | Sei quadranti originali che si alternano quando l'iPad è inattivo: Orologio, Foto (la tua cartella di foto o gli sfondi), Flusso (colori in movimento che si accendono con un sensore di movimento), Meridiana (numeri che sfumano con l'ora), Meteo e Calendario. La modalità notte scurisce e scalda lo schermo. |
 | **Comportamento** | Salvaschermo (WallPanel), schermo intero, modalità kiosk, scorrimento tra le pagine anche col mouse, animazioni, pagine visibili. |
+| **Musica** | Una pagina In riproduzione con copertina, barra di avanzamento, comandi, volume e pannello altoparlanti e TV, più una pillola sulla Home che la apre. I lettori si scelgono in Comportamento → Musica. |
 | **Telecamere** | Una scheda dedicata con anteprima: scegli quali telecamere mostrare e in che ordine, rinominale, scegli se l'immagine riempie o è intera e la disposizione (automatica, griglia da 1 a 4 colonne, oppure una grande con le altre di lato). In più nomi sì/no, azione al tocco (diretta a schermo intero, dettagli o niente), frequenza di aggiornamento, spazi e arrotondamento. |
 | **Lingua** | Interfaccia e dashboard in **italiano** o **inglese**, in automatico come Home Assistant oppure a scelta in *Generale → Lingua*. |
 | **Sicurezza** | Prima di ogni pubblicazione viene salvata una copia della dashboard, ripristinabile dall'editor. |
@@ -147,7 +148,7 @@ Oltre a quelli inclusi puoi usare qualsiasi sfondo. Per esempio, l'articolo di i
 1. Installa l'app **Home Assistant** (Companion) oppure usa Safari.
 2. Apri `http://<tuo-home-assistant>:8123/home-view/home`.
 3. **Tieni premuto l'orologio** per attivare o disattivare la modalità kiosk, che nasconde le barre. In alternativa aggiungi `?kiosk` all'indirizzo, e `?disable_km` per uscirne.
-4. **Scorri a destra o a sinistra** per passare tra Widget, Home e Telecamere. Su Mac o PC puoi anche cliccare e trascinare.
+4. **Scorri a destra o a sinistra** per passare tra Widget, Home, Musica e Telecamere. Su Mac o PC puoi anche cliccare e trascinare.
 5. Consigliato: in **Impostazioni iPad → Schermo e luminosità → Blocco automatico → Mai**, e usa *Accesso Guidato* per bloccare l'iPad sull'app.
 
 ## Domande frequenti e problemi
