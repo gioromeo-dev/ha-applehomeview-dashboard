@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.1
+- The weekly waste calendar stays on one row on narrower screens too.
+- Il calendario settimanale dei rifiuti resta su una sola riga anche sugli schermi più stretti.
+
 ## 1.12.0
 - Tap the waste half of the bottom bar to see the week, Monday to Sunday, with the bins of each evening and today highlighted. For types collected more than once a week, give the sensor a `dates` attribute (list of YYYY-MM-DD, from Monday of the current week).
 - Tocca la metà dei rifiuti nella barra in fondo per vedere la settimana da lunedì a domenica, con i bidoni di ogni sera e oggi evidenziato. Per i rifiuti raccolti più volte a settimana, aggiungi al sensore l'attributo `dates` (elenco di AAAA-MM-GG, da lunedì della settimana in corso).

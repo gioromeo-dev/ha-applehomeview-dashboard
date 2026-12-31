@@ -34,14 +34,14 @@ if (CFG.mode === 'week') {
       return Array.isArray(dates) ? dates.includes(key(d)) : i.days === n;
     });
     const top = d.toLocaleDateString(loc, {weekday: 'long'});
-    return `<div style="border-radius:18px;padding:14px 6px;min-height:230px;box-sizing:border-box;text-align:center;border:${n ? '0.5px solid rgba(255,255,255,0.28)' : '2px solid #FFFFFF'};background:rgba(255,255,255,${n ? '0.10' : '0.26'});opacity:${n < 0 ? '0.55' : '1'}">
+    return `<div style="border-radius:18px;padding:14px 4px;min-height:230px;box-sizing:border-box;text-align:center;border:${n ? '0.5px solid rgba(255,255,255,0.28)' : '2px solid #FFFFFF'};background:rgba(255,255,255,${n ? '0.10' : '0.26'});opacity:${n < 0 ? '0.55' : '1'}">
       <div style="font-size:15px;font-weight:600;text-transform:capitalize">${top}</div>
       <div style="font-size:14px;color:rgba(235,235,245,0.85);margin:2px 0 14px">${d.toLocaleDateString(loc, {day: 'numeric', month: 'short'})}</div>
       ${list.map((i) => `<div style="margin-bottom:12px"><ha-icon icon="mdi:trash-can" style="--mdc-icon-size:44px !important;width:44px;height:44px;margin:0 !important;color:${esc(i.color)}"></ha-icon>
-        <div style="font-size:14px;font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.2">${esc(i.name)}</div></div>`).join('')
+        <div style="font-size:clamp(11px,1.6cqw,14px);font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.2">${esc(i.name)}</div></div>`).join('')
         || `<div style="font-size:15px;opacity:.75;padding-top:14px">${T('Niente', 'Nothing')}</div>`}</div>`;
   });
-  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;padding:4px 4px 8px">${cols.join('')}</div>`
+  return `<div style="container-type:inline-size;padding:4px 4px 8px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px">${cols.join('')}</div></div>`
     + (missing ? `<div style="font-size:14px;opacity:.85;padding:4px 8px">${T('Dati incompleti', 'Incomplete data')}</div>` : '');
 }
 const bin = (i) => `<div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:6px 6px 6px 14px;border-left:0.5px solid rgba(255,255,255,0.3)">
