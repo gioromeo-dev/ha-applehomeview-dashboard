@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0
+- The bottom bar can be split in two: calendar events on the left, waste bins to put out on the right, each with its own color. Choose the sensors (days left, 0 = tonight) in General → Waste, then turn it on under Items.
+- La barra in fondo si può dividere in due: impegni a sinistra, bidoni da mettere fuori a destra, ognuno con il suo colore. Scegli i sensori (giorni che mancano, 0 = stasera) in Generale → Rifiuti, poi attivala in Elementi.
+
 ## 1.10.0
 - New Music page: artwork, title, seek bar, shuffle/previous/play/next/repeat, volume, and a speakers & TV panel (with grouping where the players support it). It appears after Home when you have at least one media player.
 - New "now playing" pill at the top of Home, with pause and next: tap it to open the Music page. Both can be turned off, and the players chosen, in Behavior → Music.

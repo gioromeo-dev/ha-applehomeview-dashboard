@@ -668,7 +668,10 @@ function renderBoard() {
     const r = tileHTML(t, i);
     h += `<div class="tile ${r.cls} ${i === sel ? 'sel' : ''}" draggable="true" data-i="${i}" style="grid-column:${t.x+1}/span ${Math.min(t.w, cols - t.x)};grid-row:${t.y+1}/span ${t.h}">${r.html}<button class="x" data-del="${i}" title="Rimuovi">×</button></div>`;
   });
-  if (L.grid.calendar_bar) h += `<div class="tile calbar" style="grid-column:1/-1;grid-row:${rows+1};height:${cell*0.55}px"><i class="mdi mdi-calendar-blank-outline" style="font-size:calc(var(--ns)*1.3)"></i><b>Prossimi</b><span class="lb" data-raw style="margin:0">${esc((L.sources.calendars||[]).map(c => c.name).join(' · ') || 'nessun calendario')}</span></div>`;
+  const wb = L.grid.waste_bar && (L.sources.waste || []).length;
+  const half = cell * cols / 2 + gap * (cols - 2) / 2;
+  if (L.grid.calendar_bar) h += `<div class="tile calbar" style="grid-column:1/-1;grid-row:${rows+1};height:${cell*0.55}px${wb ? `;width:${half}px` : ''}"><i class="mdi mdi-calendar-blank-outline" style="font-size:calc(var(--ns)*1.3)"></i><b>Prossimi</b><span class="lb" data-raw style="margin:0">${esc((L.sources.calendars||[]).map(c => c.name).join(' · ') || 'nessun calendario')}</span></div>`;
+  if (wb) h += `<div class="tile calbar" style="grid-column:1/-1;grid-row:${rows+1};height:${cell*0.55}px${L.grid.calendar_bar ? `;width:${half}px;justify-self:end` : ''}"><i class="mdi mdi-recycle" style="font-size:calc(var(--ns)*1.3)"></i><b>Rifiuti</b><span data-raw style="font-size:calc(var(--ns)*1.6)">${L.sources.waste.map(w => `<i class="mdi mdi-trash-can" style="color:${esc(w.color)}" title="${esc(w.name)}"></i>`).join(' ')}</span></div>`;
   b.innerHTML = h;
   const hidden = L.tiles.filter(t => t.x >= cols).length;
   if (hidden) toast(`${hidden} elementi sono fuori dalla griglia (colonne ridotte): aumenta le colonne o spostali`, true);
@@ -895,6 +898,7 @@ function renderPanel() {
         <div class="wbtn" draggable="true" data-new="group"><i class="mdi mdi-lightbulb-group-outline"></i>Gruppo</div>
       </div>
       ${sw('grid.calendar_bar', 'Barra "Prossimi" in fondo', 'Mostra gli eventi dei calendari scelti in Generale')}
+      ${sw('grid.waste_bar', 'Rifiuti in fondo', 'Mostra i bidoni da mettere fuori, scelti in Generale')}
       <div class="hint" style="margin:12px 0 4px"><b>Riorganizza in un attimo</b><br>Analizzo tutti i tuoi dispositivi e propongo una Home: gruppi per luci, prese, scene e temperature, più clima, porte, media e telecamera.
         <br><button class="btn sm pri" id="propose" style="margin-top:8px"><i class="mdi mdi-auto-fix"></i>Proponi una Home</button></div>
       <h3>Dispositivi ed entità</h3>
@@ -1084,6 +1088,10 @@ function renderPanel() {
       <div class="field"><label>Evento campanello (apre la telecamera quando suonano)</label><select class="in" data-p="sources.doorbell"><option value="">Nessuno</option>${entOptions(e => e.domain === 'event', L.sources.doorbell)}</select></div>
       <div class="lbl" style="margin-bottom:4px">Calendari</div>
       ${cals.length ? cals.map(c => { const ch = chosen.get(c.entity_id); return `<div class="calrow"><input type="checkbox" data-cal="${esc(c.entity_id)}" ${ch ? 'checked' : ''}><span data-raw>${esc(c.name)}</span><input type="color" data-calc="${esc(c.entity_id)}" value="${esc(ch ? ch.color : '#30D158')}"></div>`; }).join('') : '<div class="count">Nessun calendario trovato</div>'}
+      <div class="lbl" style="margin:12px 0 4px">Rifiuti</div>
+      <div class="count">Sensori con i giorni che mancano (0 = stasera)</div>
+      ${(L.sources.waste || []).map((w, i) => `<div class="calrow" data-raw><select class="in" data-went="${i}">${entOptions(e => e.domain === 'sensor', w.entity)}</select><input class="in" data-wname="${i}" value="${esc(w.name || '')}"><input type="color" data-wcol="${i}" value="${esc(w.color || '#AEAEB2')}"><button class="btn sm" data-wdel="${i}">×</button></div>`).join('')}
+      <button class="btn sm" id="wadd" style="margin-top:6px">Aggiungi rifiuto</button>
       <h3>Ripristino</h3>
       <div class="hint">Prima di ogni "Applica" salvo una copia della dashboard. Puoi tornare a una versione precedente.</div>
       <div style="margin-top:8px">${BACKUPS.slice(0, 8).map(b => `<div class="bk"><span>${esc(b.replace(/^.*-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)\.json$/, '$3/$2/$1 $4:$5'))}</span><button class="btn sm" data-restore="${esc(b)}">Ripristina</button></div>`).join('') || '<div class="count">Nessuna copia ancora</div>'}</div>
@@ -1096,6 +1104,13 @@ function renderPanel() {
       });
     });
     el.querySelectorAll('[data-cal],[data-calc]').forEach(c => c.onchange = syncCals);
+    [['went', 'entity'], ['wname', 'name'], ['wcol', 'color']].forEach(([a, k]) => el.querySelectorAll(`[data-${a}]`).forEach(c => c.onchange = () => edit(() => { L.sources.waste[+c.dataset[a]][k] = c.value; })));
+    el.querySelectorAll('[data-wdel]').forEach(b => b.onclick = () => { edit(() => { L.sources.waste.splice(+b.dataset.wdel, 1); }); renderPanel(); });
+    $('#wadd').onclick = () => {
+      const e = E.find(x => x.domain === 'sensor');
+      if (!e) return;
+      edit(() => { L.sources.waste = [...(L.sources.waste || []), {entity: e.entity_id, name: e.name, color: '#AEAEB2'}]; }); renderPanel();
+    };
     el.querySelectorAll('[data-restore]').forEach(b => b.onclick = async () => {
       if (!confirmInline(b)) return;
       try { await api('api/restore', {method:'POST', body: JSON.stringify({name: b.dataset.restore})}); toast('Dashboard ripristinata'); }

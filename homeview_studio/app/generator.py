@@ -7,6 +7,7 @@ import re
 CLOCK_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clock.js"), encoding="utf-8").read()
 FACES_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "faces.js"), encoding="utf-8").read()
 MUSIC_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "music.js"), encoding="utf-8").read()
+WASTE_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "waste.js"), encoding="utf-8").read()
 FACE_IDS = ["clock", "photos", "flow", "meridian", "weather", "calendar"]
 PHOTO_DIR = "media-source://media_source/local/Photo Slideshow"
 CLOCK_STYLES = ["original", "classic", "minimal", "bold", "digital", "stacked", "solar"]
@@ -174,7 +175,7 @@ DEFAULT_LAYOUT = {
     "version": 1,
     "language": "auto",
     "dashboard": {"url_path": "home-view", "title": "Home View", "icons": {"widgets": "", "home": "", "music": "", "cameras": ""}},
-    "grid": {"columns": 5, "calendar_bar": True},
+    "grid": {"columns": 5, "calendar_bar": True, "waste_bar": False},
     "tiles": [
         {"kind": "weather", "x": 0, "y": 0, "w": 2, "h": 2},
         {"kind": "clock", "x": 2, "y": 0, "w": 1, "h": 1},
@@ -234,6 +235,7 @@ DEFAULT_LAYOUT = {
     "sources": {
         "weather": BASE_WEATHER,
         "calendars": [],
+        "waste": [],  # [{entity, name, color}]: sensors whose state is the days left (0 = tonight)
         "camera": BASE_CAMERA,
         "doorbell": BASE_DOORBELL,
         "cameras": [BASE_CAMERA],
@@ -487,6 +489,14 @@ def music_js(mode, players, names, lang):
     return "[[[\nconst CFG = %s;\n%s\n]]]" % (json.dumps(cfg, ensure_ascii=False), MUSIC_JS)
 
 
+def waste_card(items, lang):
+    """Right half of the bottom bar: the bins to put out tonight, or on the next evening."""
+    return {"type": "custom:button-card", "template": "hw_cal_bar", "update_timer": 60000,
+            "triggers_update": [i["entity"] for i in items], "tap_action": {"action": "none"},
+            "custom_fields": {"bar": "[[[\nconst CFG = %s;\n%s\n]]]" % (
+                json.dumps({"items": items, "lang": lang}, ensure_ascii=False), WASTE_JS)}}
+
+
 def build_music(d, board, players, names, lang, url, pill):
     """Now Playing page (after Home) and, on Home, the floating pill that opens it."""
     plain = {"show_icon": False, "show_name": False, "show_state": False, "show_label": False}
@@ -698,10 +708,25 @@ def generate(base, layout, info=None, lang=None, wallpapers=None):
         cf[key] = {"card": c}
         cf_styles[key] = copy.deepcopy(stretch)
     area_rows = [" ".join(r) for r in cells]
+    waste = [{"entity": i["entity"], "name": i.get("name") or i["entity"], "color": i.get("color") or "#AEAEB2"}
+             for i in src.get("waste") or [] if i.get("entity")] if L["grid"].get("waste_bar") else []
+    bars = []
     if L["grid"].get("calendar_bar", True):
         cf["cal"] = {"card": {"type": "custom:button-card", "template": "hw_cal_bar"}}
-        cf_styles["cal"] = copy.deepcopy(stretch)
-        area_rows.append(" ".join(["cal"] * cols))
+        bars.append("cal")
+    if waste:
+        cf["waste"] = {"card": waste_card(waste, "en" if (lang or L.get("language")) == "en" else "it")}
+        bars.append("waste")
+    for b in bars:
+        cf_styles[b] = copy.deepcopy(stretch)
+    if len(bars) == 2:  # two halves: every column is split in two, so any number of columns works
+        area_rows = [" ".join(k for k in r.split(" ") for _ in range(2)) for r in area_rows]
+        area_rows.append(" ".join(["cal"] * cols + ["waste"] * cols))
+        bar = tpl["hw_cal_bar"]["custom_fields"]
+        bar["bar"] = bar["bar"].replace("evs.slice(0, 3)", "evs.slice(0, 2)")
+        cols *= 2
+    elif bars:
+        area_rows.append(" ".join(bars * cols))
     stack[:] = [c for c in stack if not str(c.get("hash", "")).startswith("#gruppo-")] + [p for p in popups if p]
     board["custom_fields"] = cf
     board["styles"]["custom_fields"] = cf_styles

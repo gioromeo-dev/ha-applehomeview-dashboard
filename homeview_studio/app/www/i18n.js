@@ -109,6 +109,8 @@ const I18N_EN = {
   'Dashboard': 'Dashboard', 'Titolo': 'Title', 'Indirizzo (deve contenere un trattino)': 'Address (must contain a hyphen)', 'Sorgenti': 'Sources',
   'Telecamera principale (pagina Telecamere e campanello)': 'Main camera (Cameras page and doorbell)',
   'Evento campanello (apre la telecamera quando suonano)': 'Doorbell event (opens the camera when someone rings)', 'Nessuno': 'None',
+  'Rifiuti': 'Waste', 'Rifiuti in fondo': 'Waste at the bottom', 'Mostra i bidoni da mettere fuori, scelti in Generale': 'Shows the bins to put out, chosen in General',
+  'Sensori con i giorni che mancano (0 = stasera)': 'Sensors with the days left (0 = tonight)', 'Aggiungi rifiuto': 'Add waste type',
   'Calendari': 'Calendars', 'Nessun calendario trovato': 'No calendars found',
   'Scegli quali telecamere mostrare e in che ordine (1 = schermo intero, 2–4 = griglia 2×2, 5+ = griglia 3 colonne).': 'Choose which cameras to show and in what order (1 = full screen, 2–4 = 2×2 grid, 5+ = 3-column grid).',
   'Nessuna telecamera trovata': 'No cameras found', 'Ripristino': 'Restore',
