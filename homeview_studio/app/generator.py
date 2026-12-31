@@ -489,12 +489,24 @@ def music_js(mode, players, names, lang):
     return "[[[\nconst CFG = %s;\n%s\n]]]" % (json.dumps(cfg, ensure_ascii=False), MUSIC_JS)
 
 
+def waste_js(mode, items, lang):
+    return "[[[\nconst CFG = %s;\n%s\n]]]" % (json.dumps({"mode": mode, "items": items, "lang": lang}, ensure_ascii=False), WASTE_JS)
+
+
 def waste_card(items, lang):
-    """Right half of the bottom bar: the bins to put out tonight, or on the next evening."""
+    """Right half of the bottom bar: the bins to put out tonight, or on the next evening. Tap: the week."""
     return {"type": "custom:button-card", "template": "hw_cal_bar", "update_timer": 60000,
-            "triggers_update": [i["entity"] for i in items], "tap_action": {"action": "none"},
-            "custom_fields": {"bar": "[[[\nconst CFG = %s;\n%s\n]]]" % (
-                json.dumps({"items": items, "lang": lang}, ensure_ascii=False), WASTE_JS)}}
+            "triggers_update": [i["entity"] for i in items], "tap_action": {"action": "navigate", "navigation_path": "#waste"},
+            "custom_fields": {"bar": waste_js("bar", items, lang)}}
+
+
+def waste_popup(items, cal_popup, lang):
+    """The current week, Monday to Sunday, with the bins of each evening."""
+    p = copy.deepcopy({k: v for k, v in cal_popup.items() if k not in ("cards", "entity")})
+    p.update({"hash": "#waste", "name": "Waste" if lang == "en" else "Rifiuti", "icon": "mdi:recycle"})
+    p["cards"] = [{"type": "custom:button-card", "template": "hw_cal_list", "entity": items[0]["entity"], "update_timer": 60000,
+                   "triggers_update": [i["entity"] for i in items], "custom_fields": {"list": waste_js("week", items, lang)}}]
+    return p
 
 
 def build_music(d, board, players, names, lang, url, pill):
@@ -715,7 +727,10 @@ def generate(base, layout, info=None, lang=None, wallpapers=None):
         cf["cal"] = {"card": {"type": "custom:button-card", "template": "hw_cal_bar"}}
         bars.append("cal")
     if waste:
-        cf["waste"] = {"card": waste_card(waste, "en" if (lang or L.get("language")) == "en" else "it")}
+        wl = "en" if (lang or L.get("language")) == "en" else "it"
+        cf["waste"] = {"card": waste_card(waste, wl)}
+        if cal_popup:
+            popups.append(waste_popup(waste, cal_popup, wl))
         bars.append("waste")
     for b in bars:
         cf_styles[b] = copy.deepcopy(stretch)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.0
+- Tap the waste half of the bottom bar to see the week, Monday to Sunday, with the bins of each evening and today highlighted. For types collected more than once a week, give the sensor a `dates` attribute (list of YYYY-MM-DD, from Monday of the current week).
+- Tocca la metà dei rifiuti nella barra in fondo per vedere la settimana da lunedì a domenica, con i bidoni di ogni sera e oggi evidenziato. Per i rifiuti raccolti più volte a settimana, aggiungi al sensore l'attributo `dates` (elenco di AAAA-MM-GG, da lunedì della settimana in corso).
+
 ## 1.11.0
 - The bottom bar can be split in two: calendar events on the left, waste bins to put out on the right, each with its own color. Choose the sensors (days left, 0 = tonight) in General → Waste, then turn it on under Items.
 - La barra in fondo si può dividere in due: impegni a sinistra, bidoni da mettere fuori a destra, ognuno con il suo colore. Scegli i sensori (giorni che mancano, 0 = stasera) in Generale → Rifiuti, poi attivala in Elementi.
